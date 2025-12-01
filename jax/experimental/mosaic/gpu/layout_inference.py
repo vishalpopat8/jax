@@ -1513,6 +1513,47 @@ def _memref_transpose_op_constraint_system(
   return system, {source_var: [source], dest_var: [dest]}, []
 
 
+def _is_transposed(ref_ty: ir.MemRefType) -> bool:
+  strides, _ = ref_ty.get_strides_and_offset()
+  prev_stride = math.inf
+  for stride in strides:
+    if stride > prev_stride:
+      return True
+    prev_stride = stride
+  return False
+
+
+@_add_constraint_system_derivation_rule(memref.ExpandShapeOp)
+def _memref_expand_shape_op_equation_system(
+    ctx: DerivationContext,
+    op: memref.ExpandShapeOp,
+) -> tuple[cs.ConstraintSystem, ValueSitesForVariable, list[Hint]]:
+  if _is_transposed(ir.MemRefType(op.src.type)):
+    raise NotImplementedError(
+        "Transposed memrefs are not supported in ExpandShapeOp."
+    )
+
+  source = ValueSite(op, VariableType.OPERAND, 0)
+  dest = ValueSite(op, VariableType.RESULT, 0)
+  var = ctx.producer_ref(source)
+  constraints = []
+
+  tiling_multiple = []
+  reassociation = list(op.reassociation)
+  static_output_shape = list(op.static_output_shape)
+  for reverse_index in range(-1, -len(static_output_shape) - 1, -1):
+    if (
+        ir.ShapedType.is_dynamic_size(static_output_shape[reverse_index])
+        or len(reassociation[reverse_index]) > 1
+    ):
+      # We only support tiling non-expanded static dimensions.
+      break
+    tiling_multiple.append(static_output_shape[reverse_index])
+
+  constraints.append(cs.Divides(var, tuple(tiling_multiple)))
+  return cs.ConstraintSystem(constraints=constraints), {var: [source, dest]}, []
+
+
 # `memref.load` and `memref.store` are used to load barrier phases which are
 # scalars---the rule needn't do anything interesting, but we need to have it.
 @_add_constraint_system_derivation_rule(memref.LoadOp)
