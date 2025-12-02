@@ -7904,6 +7904,21 @@ class InputSavedVJPTest(jtu.JaxTestCase):
     ans, = vjp(1.0)
     self.assertIsInstance(ans, jax.Array)
 
+class TracebackTest(jtu.JaxTestCase):
+
+  def cur_depth(self):
+    return len(inspect.stack())
+
+  def test_scan_traceback(self):
+    init_depth = self.cur_depth()
+
+    def f(c, x):
+      frames = inspect.stack()
+      self.assertEqual(self.cur_depth() - init_depth, 5)
+      return (c, ())
+
+    jax.lax.scan(f, 0, jnp.arange(4))
+
 
 if __name__ == '__main__':
   absltest.main(testLoader=jtu.JaxTestLoader())
