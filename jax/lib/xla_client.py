@@ -14,30 +14,31 @@
 
 from jax._src.lib import xla_client as _xc
 
-dtype_to_etype = _xc.dtype_to_etype
-execute_with_python_values = _xc.execute_with_python_values
-get_topology_for_devices = _xc.get_topology_for_devices
-heap_profile = _xc.heap_profile
-mlir_api_version = _xc.mlir_api_version
-ops = _xc.ops
-register_custom_call_target = _xc.register_custom_call_target
-shape_from_pyval = _xc.shape_from_pyval
-ArrayImpl = _xc.ArrayImpl
-Client = _xc.Client
-CompileOptions = _xc.CompileOptions
-Device = _xc.Device
-DeviceAssignment = _xc.DeviceAssignment
-FftType = _xc.FftType
-Frame = _xc.Frame
-HloSharding = _xc.HloSharding
-OpSharding = _xc.OpSharding
-PaddingType = _xc.PaddingType
-PrimitiveType = _xc.PrimitiveType
-Shape = _xc.Shape
-Traceback = _xc.Traceback
-XlaBuilder = _xc.XlaBuilder
-XlaComputation = _xc.XlaComputation
-XlaRuntimeError = _xc.XlaRuntimeError
+# Use getattr with defaults to gracefully handle missing attributes in older jaxlib versions
+dtype_to_etype = getattr(_xc, 'dtype_to_etype', None)
+execute_with_python_values = getattr(_xc, 'execute_with_python_values', None)
+get_topology_for_devices = getattr(_xc, 'get_topology_for_devices', None)
+heap_profile = getattr(_xc, 'heap_profile', None)
+mlir_api_version = getattr(_xc, 'mlir_api_version', None)
+ops = getattr(_xc, 'ops', None)
+register_custom_call_target = getattr(_xc, 'register_custom_call_target', None)
+shape_from_pyval = getattr(_xc, 'shape_from_pyval', None)
+ArrayImpl = getattr(_xc, 'ArrayImpl', None)
+Client = getattr(_xc, 'Client', None)
+CompileOptions = getattr(_xc, 'CompileOptions', None)
+Device = getattr(_xc, 'Device', None)
+DeviceAssignment = getattr(_xc, 'DeviceAssignment', None)
+FftType = getattr(_xc, 'FftType', None)
+Frame = getattr(_xc, 'Frame', None)
+HloSharding = getattr(_xc, 'HloSharding', None)
+OpSharding = getattr(_xc, 'OpSharding', None)
+PaddingType = getattr(_xc, 'PaddingType', None)
+PrimitiveType = getattr(_xc, 'PrimitiveType', None)
+Shape = getattr(_xc, 'Shape', None)
+Traceback = getattr(_xc, 'Traceback', None)
+XlaBuilder = getattr(_xc, 'XlaBuilder', None)
+XlaComputation = getattr(_xc, 'XlaComputation', None)
+XlaRuntimeError = getattr(_xc, 'XlaRuntimeError', None)
 
 _deprecations = {
   # Added Aug 5 2024

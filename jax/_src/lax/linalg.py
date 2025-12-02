@@ -1571,19 +1571,23 @@ mlir.register_lowering(lu_p, mlir.lower_fun(_lu_python, multiple_results=True))
 ad.primitive_jvps[lu_p] = _lu_jvp_rule
 batching.primitive_batchers[lu_p] = _lu_batching_rule
 
-mlir.register_lowering(lu_p,
-                        partial(_lu_cpu_gpu_lowering, lapack.getrf_hlo,
-                                platform='cpu', target_name_prefix="cpu"),
-                        platform='cpu')
+# Only register platform-specific lowerings if the required functions exist
+if hasattr(lapack, 'getrf_hlo'):
+  mlir.register_lowering(lu_p,
+                          partial(_lu_cpu_gpu_lowering, lapack.getrf_hlo,
+                                  platform='cpu', target_name_prefix="cpu"),
+                          platform='cpu')
 
-mlir.register_lowering(
-    lu_p, partial(_lu_cpu_gpu_lowering, gpu_solver.cuda_getrf,
-                  platform='cuda', target_name_prefix="cu"),
-    platform='cuda')
-mlir.register_lowering(
-    lu_p, partial(_lu_cpu_gpu_lowering, gpu_solver.rocm_getrf,
-                  platform='rocm', target_name_prefix="hip"),
-    platform='rocm')
+if hasattr(gpu_solver, 'cuda_getrf'):
+  mlir.register_lowering(
+      lu_p, partial(_lu_cpu_gpu_lowering, gpu_solver.cuda_getrf,
+                    platform='cuda', target_name_prefix="cu"),
+      platform='cuda')
+if hasattr(gpu_solver, 'rocm_getrf'):
+  mlir.register_lowering(
+      lu_p, partial(_lu_cpu_gpu_lowering, gpu_solver.rocm_getrf,
+                    platform='rocm', target_name_prefix="hip"),
+      platform='rocm')
 
 mlir.register_lowering(lu_p, _lu_tpu_lowering_rule, platform='tpu')
 
